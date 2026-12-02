@@ -39,13 +39,11 @@ dates from the API are converted to US Eastern dates already.
 ## 1. Household profile (ask once, reuse)
 
 Read `data/household.json` if it exists. If not, ask (one AskUserQuestion round, ≤4 questions)
-and save it. Fields:
-```json
-{"people": 2, "kids": 0, "diet": ["no pork"], "allergies": [], "dislikes": [],
- "brand_loyal": {"coffee": "Folgers"}, "store_brand_ok": true, "default_budget": 150,
- "modality": "PICKUP", "cooking_nights": 5, "staples": ["milk", "eggs", "bread", "bananas"],
- "pantry_notes": "", "fuel_gallons_per_fill": 15}
-```
+and save it, using `examples/household.example.json` as the shape. Key fields: people, diet,
+allergies, dislikes, protein_prefs, cooking_style, lunches, date_night, drinks, brand_loyal,
+store_brand_ok, default_budget, staples, avoid_buying, buys_elsewhere, planning_style,
+recipes (source policy), fuel_gallons_per_fill.
+Recipes: always use real, source-linked recipes (or the user's own), never invented ones.
 Update it whenever the user reveals a lasting preference ("we don't eat mushrooms"). If
 `fuel_gallons_per_fill` differs from config, set it in `data/config.json` → `fuel.gallons_per_fill`.
 
@@ -93,8 +91,8 @@ Also ask about any paper coupons or fuel promos they have this week; append them
 
 Run `./km deals --shop-date <pickup> --min-off 40 --out data/plans/<date>/deals.json` (~1 min:
 sweeps ~80 categories for sale prices, then every clipped/paper coupon for the products it covers,
-priced with legal stacking). Also run `./km watch --shop-date <pickup>` (watchlist: Diet Dr Pepper
-etc.) and flag any DEAL lines. Use the results two ways:
+priced with legal stacking). Also run `./km watch --shop-date <pickup>` (items in `data/watchlist.json`
+the household always wants to catch on sale) and flag any DEAL lines. Use the results two ways:
 - **Plan meals around them** (cheap proteins, produce on sale).
 - **Stock-ups:** for super cheap *stockable* items the household would actually use (skip pets,
   baby, etc., and anything in `household.json → buys_elsewhere`, which `./km deals` already
@@ -107,10 +105,10 @@ etc.) and flag any DEAL lines. Use the results two ways:
 
 ## 3. Draft the plan and list
 
-**Deal-first (this household's preference):** choose proteins *before* meals. From
-`./km deals --shop-date <pickup> --category meat --min-off 30` (and `--category produce`), take the
-deepest real discounts the household eats (respect protein prefs: chicken breast > thighs, sausage
-rarely, no shrimp) and build 2 meals around each big one. **Stock up** on proteins ≥ ~50% off:
+**Deal-first (when `household.json → planning_style` says so):** choose proteins *before* meals.
+From `./km deals --shop-date <pickup> --category meat --min-off 30` (and `--category produce`),
+take the deepest real discounts the household eats (respect `protein_prefs`, `dislikes`,
+`allergies`) and build 2 meals around each big one. **Stock up** on proteins ≥ ~50% off:
 buy extra up to the sale/coupon limit and plan it as a freezer note for next week (say how much
 freezer space it takes). Then search real recipes for those proteins.
 

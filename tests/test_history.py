@@ -1,7 +1,7 @@
 import unittest
 from datetime import date
 
-from kroger import history as hist
+from coupon_maxxing import history as hist
 
 
 def receipt(day, items):

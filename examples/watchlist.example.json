@@ -1,0 +1,5 @@
+{"needs": [
+  {"name": "Favorite soda 12 pk cans", "query": "diet cola soda cans 12 pk", "qty": 1,
+   "must_include": ["diet", "cans"], "target_price": 6.99},
+  {"name": "Coffee 30 oz", "query": "folgers classic roast ground coffee", "qty": 1, "target_price": 9.99}
+]}

@@ -1,8 +1,8 @@
-/* Kroger-Maxxing coupon bookmarklet source. build.py emits two bookmarklets:
+/* Coupon-Maxxing coupon bookmarklet source. build.py emits two bookmarklets:
  *   "Clip + Export"  (CLIP = true):  clip every non-Boost coupon, then export
  *   "Export coupons" (CLIP = false): export only
- * Run on kroger.com's coupons page. The clipping logic mirrors the user's
- * original clip-all bookmarklet (aria-label "Clip" buttons, skip Boost-only).
+ * Run on kroger.com's coupons page. Clipping presses the page's own Clip buttons
+ * (aria-label "Clip") and skips Boost-only coupons.
  *
  * Export = card data scraped from the DOM (always) + any coupon JSON the page
  * itself loaded (re-fetched via performance resource entries, if it works).
@@ -101,7 +101,7 @@
     if (cards[i].boost) continue;
     if (detailsTried >= 4 && detailsOk === 0) break;      /* no trigger works: stop wasting time */
     detailsTried++;
-    document.title = "Kroger-Maxxing: coupon details " + (i + 1) + "/" + cardEls.length;
+    document.title = "Coupon-Maxxing: coupon details " + (i + 1) + "/" + cardEls.length;
     const pre = openDialog();
     if (pre) await closeDialog(pre);
     for (const trig of triggersFor(cardEls[i])) {
@@ -118,7 +118,7 @@
     }
     await sleep(150);
   }
-  document.title = "Kroger-Maxxing: export done";
+  document.title = "Coupon-Maxxing: export done";
 
   /* coupon JSON the page already loaded (structured data, sometimes UPC lists) */
   const ID_KEYS = ["couponId", "id", "offerId", "krogerCouponNumber", "couponNumber"];
@@ -145,7 +145,7 @@
   }
 
   if (!cards.length && !responses.length) {
-    alert("Kroger-Maxxing: no coupons found on this page. Open Savings > Coupons and try again.");
+    alert("Coupon-Maxxing: no coupons found on this page. Open Savings > Coupons and try again.");
     return;
   }
   const payload = {

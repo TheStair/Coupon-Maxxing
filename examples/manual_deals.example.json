@@ -1,0 +1,13 @@
+{
+  "paper_coupons": [
+    {"id": "paper-kroger-butter-free", "brand": "Kroger", "description": "FREE Kroger Butter Sticks 4 ct, any variety",
+     "source": "store", "type": "free", "min_qty": 1, "expires": "2027-01-03"},
+    {"id": "paper-kroger-canned-beans-50c-buy3", "brand": "Kroger", "description": "Save $0.50 on 3 Kroger canned beans 15/15.5 oz",
+     "source": "store", "type": "amount", "value": 0.50, "min_qty": 3, "expires": "2027-01-03"},
+    {"id": "paper-bulk-onions-50c", "brand": "", "description": "Save $0.50 on 1 lb loose onions",
+     "source": "store", "type": "amount", "value": 0.50, "upcs": ["0000000004093"], "expires": "2027-01-03"}
+  ],
+  "fuel_promos": [
+    {"brand": "", "match": "gift card", "multiplier": 4, "expires": "2026-12-07"}
+  ]
+}

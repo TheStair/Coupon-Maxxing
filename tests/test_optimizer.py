@@ -1,9 +1,9 @@
 import unittest
 from datetime import date
 
-from kroger import coupons as cp
-from kroger import optimizer as opt
-from kroger.config import DEFAULT_CONFIG
+from coupon_maxxing import coupons as cp
+from coupon_maxxing import optimizer as opt
+from coupon_maxxing.config import DEFAULT_CONFIG
 
 
 def product(pid, brand, desc, size, regular, promo=0, curbside=True, sold_by="UNIT"):

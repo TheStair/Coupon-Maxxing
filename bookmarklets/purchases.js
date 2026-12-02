@@ -1,4 +1,4 @@
-/* Kroger-Maxxing: export purchase history.
+/* Coupon-Maxxing: export purchase history.
  * Run on kroger.com > Account > Purchases (kroger.com/mypurchases) while signed in.
  * Collects, in order of preference:
  *   1. receipt JSON from the purchases API the page uses (summary -> details),
@@ -52,6 +52,6 @@
   document.body.appendChild(a);
   a.click();
   a.remove();
-  alert("Kroger-Maxxing: purchases export - " + out.details.length + " receipt detail batch(es), " +
+  alert("Coupon-Maxxing: purchases export - " + out.details.length + " receipt detail batch(es), " +
     out.page_json.length + " page JSON response(s). Now tell Claude / run ./km history import");
 })();

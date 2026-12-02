@@ -147,7 +147,7 @@ class Kroger:
                 self.send_response(200)
                 self.send_header("Content-Type", "text/html")
                 self.end_headers()
-                self.wfile.write(b"<h2>Kroger-Maxxing: got it. You can close this tab.</h2>"
+                self.wfile.write(b"<h2>Coupon-Maxxing: got it. You can close this tab.</h2>"
                                  if "code" in result else
                                  b"<h2>Sign-in failed. Check the terminal.</h2>")
 

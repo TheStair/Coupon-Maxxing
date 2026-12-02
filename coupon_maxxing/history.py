@@ -1,4 +1,4 @@
-"""Purchase history: import kroger.com receipts + our own cart adds, find staples.
+"""Purchase history: import coupon_maxxing.com receipts + our own cart adds, find staples.
 
 Staples are descriptive, never restrictive: they tell the planner what this household
 buys nearly every trip (and what's probably due), so it can pre-fill the list and ask

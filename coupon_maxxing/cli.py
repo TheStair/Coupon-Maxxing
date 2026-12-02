@@ -14,7 +14,7 @@ from . import deals as dl
 from . import history as hist
 from . import page as pg
 from . import optimizer as opt
-from .api import Kroger, KrogerError
+from .kroger import Kroger, KrogerError
 
 
 def _money(x):
@@ -394,6 +394,39 @@ def cmd_page(a):
     print(f"Wrote {out}")
 
 
+def cmd_walmart(a):
+    from . import walmart as wm
+    try:
+        w = wm.Walmart(a.env)
+        if a.wcmd == "stores":
+            rows = w.stores(zip_code=a.zip)
+            if _out(rows, a.json):
+                return
+            for r in rows[:a.limit]:
+                print(f"#{r['no']:<6} {r['name']:28} {r['streetAddress']}, {r['city']} {r['zip']}")
+        elif a.wcmd in ("search", "lookup"):
+            if a.wcmd == "search":
+                res = w.search(a.term, num_items=a.limit)
+            else:
+                res = w.lookup(ids=a.ids.split(",") if a.ids else None, upc=a.upc)
+            items = [wm.normalize_item(i) for i in (res.get("items") or [])]
+            if not a.all_sellers:
+                items = [i for i in items if i["sold_by_walmart"]]
+            if _out({"env": w.env_name, "total": res.get("totalResults"), "items": items}, a.json):
+                return
+            if not items:
+                print(f"No items ({w.env_name}: {res.get('message') or 'empty'}). "
+                      f"Sandbox search returns no items; production does.")
+            for i in items:
+                deal = f"  [{', '.join(i['deal'])}]" if i["deal"] else ""
+                print(f"{i['item_id']:>12}  {_money(i['price']):>8}  {i['name'][:60]}  {i['size'] or ''}{deal}")
+        elif a.wcmd == "cartlink":
+            lines = [(x.split(":")[0], x.split(":")[1] if ":" in x else 1) for x in a.items]
+            print(wm.cart_link(lines))
+    except wm.WalmartError as e:
+        sys.exit(f"error: {e}")
+
+
 def cmd_coupons_list(a):
     pool, _, imported = load_coupon_pool(include_paper=not a.digital_only,
                                          shop_date=_date(a.shop_date))
@@ -518,7 +551,7 @@ def cmd_cart_add(a):
 
 # ---------------------------------------------------------------- parser
 def main(argv=None):
-    p = argparse.ArgumentParser(prog="km", description="Kroger-Maxxing grocery optimizer")
+    p = argparse.ArgumentParser(prog="km", description="Coupon-Maxxing grocery optimizer")
     sub = p.add_subparsers(dest="cmd", required=True)
 
     s = sub.add_parser("status", help="show setup / data status")
@@ -613,6 +646,30 @@ def main(argv=None):
     s.add_argument("plan_dir")
     s.add_argument("--out")
     s.set_defaults(fn=cmd_page)
+
+    wp = sub.add_parser("walmart", help="Walmart I/O: stores, search, lookup, cart link")
+    wp.add_argument("--env", choices=["sandbox", "prod"], help="default: WALMART_ENV in .env")
+    wsub = wp.add_subparsers(dest="wcmd", required=True)
+    s = wsub.add_parser("stores")
+    s.add_argument("zip")
+    s.add_argument("--limit", type=int, default=8)
+    s.add_argument("--json", action="store_true")
+    s.set_defaults(fn=cmd_walmart)
+    s = wsub.add_parser("search")
+    s.add_argument("term")
+    s.add_argument("--limit", type=int, default=10)
+    s.add_argument("--all-sellers", action="store_true", help="include marketplace sellers")
+    s.add_argument("--json", action="store_true")
+    s.set_defaults(fn=cmd_walmart)
+    s = wsub.add_parser("lookup")
+    s.add_argument("--ids")
+    s.add_argument("--upc")
+    s.add_argument("--all-sellers", action="store_true")
+    s.add_argument("--json", action="store_true")
+    s.set_defaults(fn=cmd_walmart)
+    s = wsub.add_parser("cartlink", help="one link that adds items to your walmart.com cart")
+    s.add_argument("items", nargs="+", metavar="ITEMID[:QTY]")
+    s.set_defaults(fn=cmd_walmart)
 
     s = sub.add_parser("compare", help="compare two optimize --out results files")
     s.add_argument("old")
