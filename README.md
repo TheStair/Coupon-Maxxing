@@ -34,6 +34,12 @@ Pure Python standard library plus the system `openssl`. Nothing to `pip install`
 
 ## Quick start
 
+Open this folder in Claude Code and type **`/setup`**. It walks you through everything below, one step
+at a time, then asks a short questionnaire about your household (diet, cooking style, budget, deal
+style, favorites) so plans fit you. `/grocery-plan` starts it automatically on first use.
+
+Prefer doing it by hand:
+
 1. Get Kroger API credentials and sign in: [docs/setup-kroger.md](docs/setup-kroger.md)
 2. Set up the coupon bookmarklets: [docs/coupons.md](docs/coupons.md)
 3. (Optional) Walmart I/O: [docs/setup-walmart.md](docs/setup-walmart.md)

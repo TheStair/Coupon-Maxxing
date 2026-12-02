@@ -16,7 +16,8 @@ Working files for this week live in `data/plans/<YYYY-MM-DD>/` (gitignored):
 
 ## 0. Preflight
 
-Run `./km status --json`.
+Run `./km status --json`. **If `onboarding.complete` is false, this is a first-time user: invoke the
+`setup` skill and finish onboarding before planning** (it resumes from whatever is already done).
 
 - `api_credentials` false → walk the user through README "Setup" steps 1–2, then stop until done.
 - `store.location_id` null → ask for their zip, run `./km stores <zip>`, let them pick, then

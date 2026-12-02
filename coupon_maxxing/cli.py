@@ -73,10 +73,40 @@ def cmd_status(a):
         "fuel_promos": len(manual.get("fuel_promos", [])),
         "fuel_point_value": round(config.fuel_point_value(cfg), 4),
     }
+    status["onboarding"] = onboarding_state(env, cfg, toks, store)
     if _out(status, a.json):
         return
     for k, v in status.items():
-        print(f"{k:18} {v}")
+        if k != "onboarding":
+            print(f"{k:18} {v}")
+    ob = status["onboarding"]
+    print(f"\nsetup: {'complete' if ob['complete'] else 'incomplete - run /setup in Claude Code'}")
+    for step in ob["steps"]:
+        print(f"  [{'x' if step['done'] else ' '}] {step['name']}{'' if step['required'] else ' (optional)'}")
+
+
+def onboarding_state(env, cfg, toks, coupon_store):
+    """Which first-run steps are done. The /setup skill walks through the missing ones."""
+    household = config.read_json(config.DATA / "household.json", None) or {}
+    history = config.read_json(config.DATA / "history.json", {}) or {}
+    bm = config.ROOT / "bookmarklets"
+    steps = [
+        ("kroger_app", "Kroger developer app credentials in .env", True,
+         bool(env.get("KROGER_CLIENT_ID") and env.get("KROGER_CLIENT_SECRET"))),
+        ("store", "Store selected", True, bool(cfg.get("location_id"))),
+        ("sign_in", "Signed in to Kroger (for adding to cart)", True, "user" in toks),
+        ("bookmarklets", "Bookmarklets built", True, (bm / "clip-and-export.bookmarklet.txt").exists()),
+        ("coupons", "First coupon export imported", True, bool(coupon_store.get("imported_at"))),
+        ("household", "Household questionnaire completed", True, bool(household.get("onboarded_at"))),
+        ("watchlist", "Watchlist of favorites", False, (config.DATA / "watchlist.json").exists()),
+        ("history", "Purchase history imported", False, bool(history.get("items"))),
+        ("walmart", "Walmart I/O configured", False,
+         bool(env.get("WALMART_SANDBOX_CONSUMER_ID") or env.get("WALMART_PROD_CONSUMER_ID"))),
+    ]
+    rows = [{"id": i, "name": n, "required": r, "done": d} for i, n, r, d in steps]
+    return {"complete": all(x["done"] for x in rows if x["required"]),
+            "next": next((x["id"] for x in rows if not x["done"] and x["required"]), None),
+            "steps": rows}
 
 
 def cmd_auth(a):

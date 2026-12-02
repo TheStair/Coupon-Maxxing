@@ -2,6 +2,7 @@
 
 Coupon-aware weekly grocery planner. The workflow lives in `.claude/skills/grocery-plan/SKILL.md`;
 `./km` (package `coupon_maxxing/`) is the tool layer. User docs are in `docs/`.
+First-time users: the `setup` skill (onboarding + household questionnaire); `./km status` shows progress.
 
 - Stdlib-only Python plus the system `openssl`; keep it that way (no pip installs).
 - `coupon_maxxing/kroger.py`: Kroger public API (OAuth, products, locations, cart add)
